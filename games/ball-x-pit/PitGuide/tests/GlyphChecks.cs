@@ -27,7 +27,7 @@ internal static class GlyphChecks
     internal static void Sheet(Action<bool, string> check)
     {
         var face = new Lettering();
-        check(face.Map.Count == 538, "all expected glyphs");
+        check(face.Map.Count == 529, "all expected glyphs");
         foreach (var (c, g) in face.Map)
         {
             check(g.Alpha.Any(x => x > 0) == (c != ' '), "nonblank " + c);
@@ -45,7 +45,7 @@ internal static class GlyphChecks
             check(Decode(img) == c, "wrong sprite pixels " + c);
         }
         check(Texture2D.Uploads == 1, "one atlas upload");
-        check(Sprite.Created == 537, "one tile per visible glyph");
+        check(Sprite.Created == 528, "one tile per visible glyph");
     }
 
     // Reverse the texture coordinates independently, then identify the drawn
@@ -130,7 +130,7 @@ internal static class GlyphChecks
         var existing = host.Children[0].Children.Single(c => c.gameObject.Name == "Lettering").childCount;
         for (int i = 0; i < 50; i++) panel.Build(live, i % 2 == 0 ? "Burn" : "Iron", false);
         var peak = host.Children[0].Children.Single(c => c.gameObject.Name == "Lettering").childCount;
-        check(existing == peak && Texture2D.Uploads == 1 && Sprite.Created == 537, "bounded glyph pool");
+        check(existing == peak && Texture2D.Uploads == 1 && Sprite.Created == 528, "bounded glyph pool");
         panel.Remove();
         check(host.childCount == 0, "removed lettering");
         typeof(GlyphSheet).GetField("shared", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Static).SetValue(null, null);
@@ -149,12 +149,18 @@ internal static class GlyphChecks
         panel.Remove();
         RawImage.Strip = true;
         panel = new Panel(host, null);
-        foreach (var key in Lexicon.Chinese.Keys.Concat(Lexicon.Equipment.Keys))
-        {
-            panel.Build(Lexicon.Chinese.ContainsKey(key) ? live : gear, key, false);
-            var text = string.Concat(host.GetComponentsInChildren<TextMeshProUGUI>(true).Select(x => x.text));
-            check(text.StartsWith(key) && text.All(c => c < 128 && c != '?'), "readable fallback " + key);
-        }
+        foreach (var id in Lexicon.Chinese.Keys) live.Icons[id] = new HeroInfo { Name = id };
+        foreach (var id in Lexicon.Equipment.Keys) gear.Icons[id] = new PassiveInfo { Name = id };
+        foreach (var group in new[] { live, gear })
+            foreach (var key in group.Icons.Keys)
+            {
+                panel.Build(group, key, false);
+                var rows = group.Table.For(key, group.Levels);
+                check(!host.GetComponentsInChildren<TextMeshProUGUI>(true).Any(t => t.gameObject.activeSelf) &&
+                    host.GetComponentsInChildren<LabelTrace>(true).Length == 0 &&
+                    host.GetComponentsInChildren<Image>(true).Count(i => i.IconId != null) >= rows.Count * 3,
+                    "icon fallback when fonts are unavailable " + key);
+            }
         panel.Remove();
     }
 }

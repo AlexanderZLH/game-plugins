@@ -148,7 +148,7 @@ namespace UnityEngine
 namespace UnityEngine.UI
 {
     public class Graphic : Component { public Color color; public bool raycastTarget; }
-    public class Image : Graphic { public bool preserveAspect; public Sprite sprite; }
+    public class Image : Graphic { public bool preserveAspect; public Sprite sprite; public string IconId; }
     public class RawImage : Graphic
     {
         public static bool Strip;
@@ -260,7 +260,7 @@ public class UpgradeInfo
     public string Name, Slug;
     public UpgradeInfo[][] MergeComponents;
     public T TryCast<T>() where T : class => this as T;
-    public void ApplyIcon(Image image) { }
+    public void ApplyIcon(Image image) => image.IconId = Name;
 }
 public class HeroInfo : UpgradeInfo { public HeroType Type; }
 public class HeroInst { public HeroType Type; public int Lvl; public List<HeroType> CombinedHeroes = new(); }

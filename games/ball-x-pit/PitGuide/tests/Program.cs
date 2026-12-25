@@ -91,7 +91,7 @@ var b1 = new LevelUpBtn { ChoiceIdx = 0, TgtInfo = hero["Burn"] };
 var b2 = new LevelUpBtn { ChoiceIdx = 1, TgtInfo = hero["Iron"] };
 var passive = new LevelUpBtn { ChoiceIdx = 2, TgtInfo = new UpgradeInfo() };
 Pick.Offer(b1, 0); Pick.Offer(b2, 1); Pick.Offer(passive, 2); Pick.Tick();
-Check(Text().StartsWith("燃烧") && Text().Contains("黑铁 Lv2") && Text().Contains("炸弹") && Text().Contains("元素"), "first render");
+Check(Text().StartsWith("燃烧") && Text().Contains("<color=#95EBAB>黑铁</color>") && Text().Contains("炸弹") && Text().Contains("元素"), "first render");
 Check(Text().Contains("核弹") && Text().Contains("时间炸弹") && Text().Contains("天劫"), "nested on first highlight");
 Check(Text().Contains("风暴来源") && Text().Contains("闪电 + 疾风") && Text().Contains("闪电 + 流水") &&
     Text().Contains("疾风(另需)"), "tree includes Storm without further selection");
@@ -169,7 +169,7 @@ Check(!inventory.Levels.ContainsKey("Iron") && !live.Levels.ContainsKey("Rubber 
 Check(inventory.Table.For("Wagon Wheel", inventory.Levels).First().AllOwned, "wheel + headband");
 var wagon = new LevelUpBtn { ChoiceIdx = 0, TgtInfo = items["Wagon Wheel"] };
 Pick.Offer(wagon, 0); Pick.Tick();
-Check(Text().StartsWith("车轮") && Text().Contains("弹力头带 Lv3") && Text().Contains("热情之轮") &&
+Check(Text().StartsWith("车轮") && Text().Contains("<color=#95EBAB>弹力头带</color>") && Text().Contains("热情之轮") &&
     Text().Contains("杂耍圆环") && Text().Contains("DLC") && !Text().Contains("炸弹"), "passive selection");
 Pick.Highlight(b2); Pick.Tick();
 Check(Text().StartsWith("黑铁") && !Text().Contains("弹力头带"), "back to ball");
@@ -207,6 +207,9 @@ Details.Show(equipment, null, new PassiveInst { Type = dagger.Type }); Details.T
 Check(Labels(wrap).Contains("靶眼十字架") && Labels(wrap).Contains("优雅刺枪") &&
     Labels(wrap).Contains("靶眼刺针") && Labels(wrap).Contains("突刺之矛 + 靶眼护符"), "compact equipment branches");
 Details.Show(equipment, null); Details.Tick();
+RowChecks.Run(Check);
+LanguageChecks.Run(Check);
+IconChecks.Run(Check);
 InfoDB.I = null;
 Pick.Offer(wagon, 0); Pick.Tick();
 Check(Text().Contains("离线参考表") && Text().Contains("杂耍圆环"), "backup equipment display");
