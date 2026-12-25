@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType><TargetFramework>net8.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <LangVersion>12.0</LangVersion>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../src/*.cs"/>
+    <EmbeddedResource Include="../src/PitGuide.glyphs" LogicalName="PitGuide.glyphs"/>
+    <EmbeddedResource Include="../deploy/third-party/PitGuide-Glyphs-OFL.txt" LogicalName="PitGuide-Glyphs-OFL.txt"/>
+    <EmbeddedResource Include="../src/balls.tsv" LogicalName="balls.tsv"/>
+    <EmbeddedResource Include="../src/recipes.tsv" LogicalName="recipes.tsv"/>
+    <EmbeddedResource Include="../src/passives.tsv" LogicalName="passives.tsv"/>
+    <EmbeddedResource Include="../src/passive-recipes.tsv" LogicalName="passive-recipes.tsv"/>
+    <EmbeddedResource Include="../src/passive-dlc.tsv" LogicalName="passive-dlc.tsv"/>
+  </ItemGroup>
+</Project>
