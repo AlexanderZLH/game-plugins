@@ -1,0 +1,89 @@
+PitGuide 1.2.2 · 构建与验证
+
+安装说明见 deploy/使用说明.txt。游戏只需要发布包里的运行文件，无须复制 src、tests、dev 或编译用的引用程序集。
+
+一、复现发布版 DLL
+
+以下命令使用 Bash，在包含本文件的目录中执行。验证环境为 .NET SDK 8.0.428、Microsoft.NETCore.App.Ref 和 Microsoft.AspNetCore.App.Ref 6.0.36。插件目标框架为 net6.0，测试目标框架为 net8.0。准备 Python 3、unzip 和 shasum 用于生成指南、解压和校验。首次还原项目时需能从 NuGet 或本地缓存取得引用包。
+
+将下面两个路径替换为实际的绝对路径。按 deploy/third-party/SOURCES.txt 中的地址与 SHA-256 准备两个原始压缩包。将 BepInEx Unity.IL2CPP Windows x64 6.0.0-be.793 保存为 $CACHE/be.zip，将 Unity 基础库保存为 $CACHE/6000.0.62.zip。打包时两者都必需。使用新的缓存目录，以免残留旧版引用。
+
+export CACHE="/path/to/pitguide-cache"
+export DOTNET_ROOT="/path/to/dotnet"
+export PATH="$DOTNET_ROOT:$PATH"
+export BepDir="$CACHE/be/BepInEx"
+export InteropDir="$CACHE/refs"
+dotnet --version
+unzip -q "$CACHE/be.zip" -d "$CACHE/be"
+dotnet restore src/PitGuide.csproj
+bash dev/contracts/build.sh "$InteropDir" "$BepDir/core"
+dotnet build src/PitGuide.csproj -c Release --no-restore
+dotnet run --project tests -c Release
+shasum -a 256 src/bin/Release/net6.0/PitGuide.dll
+
+dev/contracts 依据 EvoHelper v1.4.0 公开调用的接口声明所需类型。构建脚本用 -refonly 生成引用程序集，它们仅用于编译。脚本按 NUGET_PACKAGES 或默认 NuGet 缓存位置查找 6.0.36 的引用包。若 SDK 已自带该目标包且还原后缓存中仍缺少它，请将 Microsoft.NETCore.App.Ref 6.0.36 解包至 $NUGET_PACKAGES/microsoft.netcore.app.ref/6.0.36，并确保已导出 NUGET_PACKAGES。
+
+发布版 DLL 的 SHA-256 为
+38b163a68b5cebfa8fc34190317fb941559fac84482c7a590230eccec9fe535e
+
+二、生成双平台发布包
+
+保留上节的环境变量和构建结果。以下命令会重新生成离线指南，并覆盖 dist 目录下的同名产物。
+
+python3 dev/guide.py
+python3 dev/package.py "$CACHE"
+(cd dist && shasum -a 256 -c SHA256SUMS.txt)
+
+dist 内应包含以下四个文件。
+  PitGuide-1.2.2-Full.zip        首次安装，含加载器和基础库缓存
+  PitGuide-1.2.2-PluginOnly.zip  已有对应加载器时安装插件
+  PitGuide.dll                   升级时替换 BepInEx/plugins/PitGuide/PitGuide.dll
+  SHA256SUMS.txt                 上述三个文件的校验值
+
+三、使用实际游戏生成的接口编译
+
+游戏更新后，若出现接口错误，请先核对 BepInEx/LogOutput.log。可用游戏首次成功初始化 BepInEx 后的 core 和 interop 两个目录重新编译。BepDir 应指向包含这两个子目录的 BepInEx 文件夹。使用独立的源码副本，避免覆盖已验证的发布产物。
+
+unset InteropDir
+dotnet build src/PitGuide.csproj -c Release -p:BepDir="/path/to/BepInEx"
+
+使用不同版本的实际接口时输出哈希可能变化。插件文件仍位于 src/bin/Release/net6.0/PitGuide.dll。请在对应版本的游戏中验证结果。
+
+四、可选的静态检查
+
+使用第一节的环境变量。若要比对静态引用，从以下发布页取得 EvoHelper-v1.4.0-plugin-only.zip，校验后解压。该工具仅读取程序集元数据。
+https://github.com/DoughnutsNCookies/Mod-BallxPit/releases/tag/v1.4.0
+压缩包 SHA-256 为 ad349f2fe2d9f951babddd5385f1e75ec1d0663b2733117f2b454cc40a457799
+
+dotnet run --project dev/check -- "/path/to/EvoHelper.dll" src/bin/Release/net6.0/PitGuide.dll
+
+可用 dotnet-ilverify 8.0.0 检查中间语言。下例使用 .NET 8.0.34 运行库和解压后的工具包。
+
+dotnet "/path/to/dotnet-ilverify/tools/net8.0/any/ILVerify.dll" src/bin/Release/net6.0/PitGuide.dll -r "$DOTNET_ROOT/shared/Microsoft.NETCore.App/8.0.34/*.dll" -r "$BepDir/core/*.dll" -r "$InteropDir/*.dll"
+
+五、按需更新配方与字形
+
+仓库已包含构建所需的 TSV 表和字形文件。仅更新数据时才需保存 dood 进化页原始 HTML 和 tomaskir 的 docs/research/game-mechanics.md 快照。下列命令核对两个来源，并在校验成功后重写有变化的 TSV 表。脚本包含当前版本的数量和结构断言，数据源更新后应先审查差异。
+
+python3 dev/crosscheck.py "/path/to/dood.html" "/path/to/game-mechanics.md"
+
+新增中文名称或提示时，检查 dev/glyphs.py 的字符来源并用 Pillow 11.3.0 重建备用字形。将下面两个文件分别保存为 $CACHE/font/medium.otf 和 $CACHE/font/OFL.txt。
+https://raw.githubusercontent.com/notofonts/noto-cjk/main/Sans/OTF/SimplifiedChinese/NotoSansCJKsc-Medium.otf
+https://raw.githubusercontent.com/notofonts/noto-cjk/main/Sans/LICENSE
+
+python3 dev/glyphs.py "$CACHE/font/medium.otf"
+
+脚本验证源文件校验和与字形轮廓边界。若字符数量改变，请同步核对 tests/GlyphChecks.cs 的预期值。更新后重新编译、测试、生成指南并打包。src/PitGuide.glyphs 和 deploy/third-party/PitGuide-Glyphs-OFL.txt 均作为资源嵌入 DLL。以下命令可输出备用字形的模拟界面，预览不含游戏贴图。
+
+mkdir -p "$CACHE/preview"
+PITGUIDE_PREVIEW="$CACHE/preview" dotnet run --project tests -c Release
+
+六、1.2.2 验证记录与边界
+
+独立目录构建得到的 DLL 与发布版逐字节相同。编译无警告、无错误，ILVerify 通过。与 EvoHelper v1.4.0 对比了 103 个接口成员及 47 个类型，无不匹配项。两份 ZIP 通过打包脚本的内容检查和 SHA-256 校验。
+
+托管模拟通过 25,269 项检查，覆盖 114 种球体、116 种被动装备和 118 条球体、39 条装备进化配方。含 DLC 的全部物品逐个作为起点时，球体合计出现 239 项首层、72 项次层和 121 项搭档来源，装备分别为 80、6 和 8。这里按出现位置计数，同一配方可能出现在多个分支。检查还覆盖重复材料、替代路径、分支归属、循环保护、重抽、滚动和离线回退。故意传入的错误配方与模拟缺失接口会在测试日志中触发警告和异常堆栈，请核对退出码和末尾的 PASS。
+
+原生字体检查覆盖升级页与装备详情、延迟加载、同一选项切换及局部缺字。备用字形检查在三种宽度与两种布局下核对显示内容，覆盖 Sprite、RawImage、多种纹理上传方式、英文回退与字形复用。运行时可从日志中的 font mode 和 Native TMP label font 核对行为。
+
+上述检查不启动游戏。动态调用的字体布局、字典、画布查询、Sprite.Create、LoadRawTextureData 和 RawImage 等接口不在静态签名比对范围内。具体游戏版本中的字体、描边、滚动和性能仍需按平台实测。
