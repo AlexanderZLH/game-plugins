@@ -21,7 +21,8 @@ internal sealed partial class Panel
     int age;
     InkLayer ink;
     GlyphSheet sheet;
-    bool ascii;
+    bool iconsOnly, bitmapFailed;
+    int languageFrames;
     partial void Trace(string text, float x, float top, float w, float h);
     readonly List<GameObject> elements = new();
     float originalWidth, width, y;
@@ -53,6 +54,7 @@ internal sealed partial class Panel
         if (label != source || scope != owner || next != font || mat != material)
         {
             discover = true;
+            bitmapFailed = false;
             age = 0;
         }
         source = label; scope = owner;
@@ -65,6 +67,14 @@ internal sealed partial class Panel
     public bool FontRefreshDue()
     {
         if (age < 180) age++;
+        // Poll only while a panel is visible. Locale changes can occur with
+        // the same focused object and the same viewport width.
+        if (++languageFrames >= 15 || age == 2)
+        {
+            languageFrames = 0;
+            if (GameLanguage.IconsOnly(source, scope) != iconsOnly) return true;
+        }
+        if (iconsOnly) return false;
         bool changed = source != null && (source.font != font || source.fontSharedMaterial != material);
         if (changed || age == 2 || (usingInk && age is 12 or 45 or 179))
         {
@@ -99,7 +109,7 @@ internal sealed partial class Panel
     }
     public void Hide()
     {
-        age = 0; discover = true;
+        age = 0; discover = true; bitmapFailed = false;
         if (root != null && root.gameObject.activeSelf) root.gameObject.SetActive(false);
     }
     public void Remove() { if (root != null) { Hide(); Object.Destroy(root.gameObject); } }
@@ -162,8 +172,8 @@ internal sealed partial class Panel
     float Height(string text, float size, float w)
     {
         var face = Match(text);
-        if (face == null && !ascii) return Bitmap().Shape(text, size, w, Ink).Height;
-        if (face != null) face.Apply(Measure()); else text = English(text);
+        if (face == null) return Bitmap().Shape(text, size, w, Ink).Height;
+        face.Apply(Measure());
         measure.fontSize = size;
         var val = measure.GetPreferredValues(text, Math.Max(2, w - 1f), 0f);
         return Math.Max(1.38f * size, (float)Math.Ceiling(val.y) + 2f);
@@ -171,15 +181,15 @@ internal sealed partial class Panel
     float Length(string text, float size)
     {
         var face = Match(text);
-        if (face == null && !ascii) return Bitmap().Shape(text, size, float.MaxValue, Ink).Width + 2f;
-        if (face != null) face.Apply(Measure()); else text = English(text);
+        if (face == null) return Bitmap().Shape(text, size, float.MaxValue, Ink).Width + 2f;
+        face.Apply(Measure());
         measure.fontSize = size;
         return measure.GetPreferredValues(text).x + 2f;
     }
     void Put(string text, float x, float top, float w, float h, float size, Color color, bool center = false)
     {
         var face = Match(text);
-        if (face == null && !ascii)
+        if (face == null)
         {
             embeddedLabels++;
             Trace(text, x, top, w, h);
@@ -189,14 +199,10 @@ internal sealed partial class Panel
         }
         var t = NewText(Box("PitGuide.Label", x, top, w, h), size, color,
             center ? TextAlignmentOptions.Center : TextAlignmentOptions.Left);
-        if (face != null)
-        {
-            face.Apply(t);
-            gameLabels++;
-            GameFonts.Report(face);
-            t.text = text;
-        }
-        else t.text = English(text);
+        face.Apply(t);
+        gameLabels++;
+        GameFonts.Report(face);
+        t.text = text;
     }
     void Line(string text, float size, Color c, bool center = false)
     {
@@ -219,34 +225,55 @@ internal sealed partial class Panel
             iconsAvailable = false; rt.gameObject.SetActive(false); Plugin.Warn("Item icons disabled", e);
         }
     }
-    void Row(Live live, Route r)
+    // Keep a complete equation on screen even when the heading has scrolled
+    // away. The operator belongs between two items, never inside an icon/name pair.
+    void Row(Live live, string selected, Route r)
     {
-        var left = "+ " + Copy.Others(r, live.Levels);
+        var prefix = Lexicon.Label(selected) + " +";
+        var partners = Copy.Others(r, live.Levels);
+        var left = prefix + " " + partners;
         var right = Copy.Product(r);
         float size = Math.Min(fs * .92f, width / 16.5f);
         float pad = size * .26f, sign = size * 1.2f;
-        float cell = (width - sign) / 2f;
-        if (r.Partners.Length > 1)
-            cell = Math.Max(cell, width - sign - Math.Max(width * .30f, Length(right, size) + 2 * pad));
-        float icon = size * 1.43f, inset = icon + pad;
-        bool drawIcons = iconsAvailable && r.Partners.Length == 1 && width >= fs * 15f &&
-            live.Icons.ContainsKey(r.Partners[0]) && live.Icons.ContainsKey(r.Result) &&
-            Math.Max(Length(left, size), Length(right, size)) <= cell - inset - pad * 2;
-        float indent = drawIcons ? inset : 0;
-        float tw = cell - indent - pad * 2;
-        float rw = width - cell - sign - indent - pad * 2;
-        float h = Math.Max(icon, Math.Max(Height(left, size, tw), Height(right, size, rw))) + pad;
+        float available = width - sign;
+        float rightNeed = Length(right, size) + 2 * pad;
+        float prefixWidth = Length(prefix, size);
+        float groupedNeed = prefixWidth + pad + Length(partners, size) + 2 * pad;
+        bool showSelected = iconsAvailable && live.Icons.ContainsKey(selected);
+        int imageCount = showSelected ? 3 : 2;
+        float room = (available - groupedNeed - rightNeed) / imageCount - pad;
+        bool drawPair = iconsAvailable && r.Partners.Length == 1 && room >= size * 1.08f &&
+            live.Icons.ContainsKey(r.Partners[0]) && live.Icons.ContainsKey(r.Result);
+        float icon = drawPair ? Math.Min(size * 1.43f, room) : size * 1.43f;
+        float start = pad + (showSelected ? icon + pad : 0);
+        float inset = drawPair ? icon + pad : 0;
+        float leftNeed = start - pad + (drawPair ? groupedNeed + inset : Length(left, size) + 2 * pad);
+        rightNeed += inset;
+        // Reserve width for both names before adding icons. Long multi-item
+        // recipes use the available width and wrap instead of losing materials.
+        float cell = leftNeed <= available - rightNeed
+            ? Math.Clamp(available * .59f, leftNeed, available - rightNeed)
+            : Math.Clamp(available - rightNeed, available * .50f, available * .70f);
+        float iconX = start + prefixWidth + pad;
+        float textX = drawPair ? iconX + inset : start;
+        float tw = cell - textX - pad;
+        float rw = available - cell - inset - 2 * pad;
+        float lh = drawPair ? Math.Max(Height(prefix, size, prefixWidth), Height(partners, size, tw))
+                             : Height(left, size, tw);
+        float h = Math.Max(size * 1.43f, Math.Max(lh, Height(right, size, rw))) + pad;
         var bg = Box("Route", 0, y, width, h).gameObject.AddComponent<Image>();
         bg.color = r.AllOwned ? Owned : Card;
         bg.raycastTarget = false;
-        if (drawIcons)
+        if (showSelected) Icon(live.Icons[selected], pad, y + (h - icon) / 2, icon);
+        if (drawPair)
         {
-            Icon(live.Icons[r.Partners[0]], pad, y + (h - icon) / 2, icon);
-            Icon(live.Icons[r.Result], cell + sign + pad, y + (h - icon) / 2, icon);
+            Put(prefix, start, y, prefixWidth, h, size, Ink);
+            Icon(live.Icons[r.Partners[0]], iconX, y + (h - icon) / 2, icon);
         }
-        Put(left, pad + indent, y, tw, h, size, Ink);
+        Put(drawPair ? partners : left, textX, y, tw, h, size, Ink);
         Put("=", cell, y, sign, h, size, Hint, true);
-        Put(right, cell + sign + pad + indent, y, rw, h, size, Ink);
+        if (drawPair) Icon(live.Icons[r.Result], cell + sign + pad, y + (h - icon) / 2, icon);
+        Put(right, cell + sign + pad + inset, y, rw, h, size, Ink);
         y += h + size * .16f;
     }
 
@@ -306,53 +333,42 @@ internal sealed partial class Panel
         y += size * .16f;
     }
 
-    void CompactRows(Live live, List<Branch> rows)
+    void CompactRows(Live live, string selected, List<Branch> rows)
     {
         float size = Math.Min(fs * .78f, width / 17f);
-        var line = "";
+        bool showSelected = iconsAvailable && live.Icons.ContainsKey(selected);
+        float icon = size * 1.25f;
+        float inset = showSelected ? icon + size * .24f : 0;
         foreach (var branch in rows)
         {
-            var row = branch.Step;
-            var s = "+ " + Copy.Others(row, live.Levels) + " = " + Copy.Product(row);
-            if (branch.Children.Count != 0 || branch.Sources.Count != 0)
-            {
-                if (line.Length > 0) { Line(line, size, Ink); line = ""; }
-                Line(s, size, Ink);
-                Origins(live, branch, size, 0);
-                Children(live, branch, size);
-                continue;
-            }
-            string next = line.Length == 0 ? s : line + "    " + s;
-            if (line.Length > 0 && (Match(line) != Match(s) || Length(next, size) > width))
-            {
-                Line(line, size, Ink); line = s;
-            }
-            else line = next;
+            var text = Copy.Continuation(selected, branch.Step, live.Levels);
+            float h = Height(text, size, width - inset);
+            if (showSelected) Icon(live.Icons[selected], 0, y + size * .06f, icon);
+            Put(text, inset, y, width - inset, h, size, Ink);
+            y += h;
+            Origins(live, branch, size, 0);
+            Children(live, branch, size);
         }
-        if (line.Length > 0) Line(line, size, Ink);
-    }
-
-    // A stripped Unity build may expose neither Sprite.Create nor RawImage.
-    // In that case render the actual recipe names in the Latin font we know
-    // worked on this device. Measure the translated string too.
-    static readonly KeyValuePair<string, string>[] EnglishNames =
-        Lexicon.Chinese.Concat(Lexicon.Equipment).OrderByDescending(kv => kv.Value.Length).ToArray();
-
-    static string English(string text)
-    {
-        text = text.Replace("无后续进化", "No further evolution").Replace("进化树", "Evolutions")
-            .Replace("绿色为已持有    右摇杆滚动", "Green = owned    Scroll with right stick")
-            .Replace("离线参考表  ·  含 DLC", "Offline reference + DLC")
-            .Replace("各装备达到 Lv3 后，在反应堆进化", "Lv3 gear + reactor")
-            .Replace("各球达到 Lv3 后，在反应堆进化", "Lv3 balls + reactor")
-            .Replace("也可用", " (or) =").Replace("来源", " =").Replace("(另需)", " (extra)");
-        foreach (var pair in EnglishNames) text = text.Replace(pair.Value, pair.Key);
-        return text;
     }
 
     public void Build(Live live, string id, bool compact)
     {
         KeepLast();
+        bool next = GameLanguage.IconsOnly(source, scope);
+        languageFrames = 0;
+        if (next != iconsOnly)
+        {
+            iconsOnly = next;
+            discover = true;
+            bitmapFailed = false;
+            age = 0;
+        }
+        if (iconsOnly)
+        {
+            RenderIcons(live, id, compact);
+            return;
+        }
+        if (measure != null && !measure.gameObject.activeSelf) measure.gameObject.SetActive(true);
         if (discover)
         {
             discover = false;
@@ -369,22 +385,21 @@ internal sealed partial class Panel
                 useNative = false;
             }
         }
-        if (!ascii)
+        if (!bitmapFailed)
         {
             try { Render(live, id, compact); return; }
             catch (Exception e)
             {
-                Plugin.Warn("Chinese renderer unavailable, using English labels", e);
+                Plugin.Warn("Chinese renderer unavailable, using icons", e);
                 ink?.Remove();
                 ink = null;
-                ascii = true;
+                bitmapFailed = true;
             }
         }
-        Measure();
-        Render(live, id, compact);
+        RenderIcons(live, id, compact);
     }
 
-    void Render(Live live, string id, bool compact)
+    void ResetLayout(bool compact)
     {
         usingInk = false;
         gameLabels = embeddedLabels = 0;
@@ -395,28 +410,30 @@ internal sealed partial class Panel
         originalWidth = parent.rect.width;
         width = originalWidth * (compact ? .86f : .91f);
         y = fs * .42f;
+    }
+
+    void Render(Live live, string id, bool compact)
+    {
+        ResetLayout(compact);
         var rows = live.Table.Tree(id, live.Levels);
         string title = Lexicon.Label(id);
         float heading = Math.Min(fs * (compact ? .83f : 1f), width / 15);
         if (compact && live.Fused.Contains(id)) rows.Clear();
         Line(title + "   " + (rows.Count == 0 ? "无后续进化" : "进化树"), heading, Gold, true);
         if (live.Table.ReferenceOnly) Line("离线参考表  ·  含 DLC", heading * .83f, Hint, true);
-        if (compact) CompactRows(live, rows);
+        if (compact) CompactRows(live, id, rows);
         else if (rows.Count > 0)
         {
             Line("绿色为已持有    右摇杆滚动", heading * .80f, Hint, true);
             y += fs * .18f;
             foreach (var branch in rows)
             {
-                Row(live, branch.Step);
+                Row(live, id, branch.Step);
                 Origins(live, branch, fs * .81f, 0);
                 Children(live, branch, Math.Min(fs * .84f, width / 16f));
             }
-            Line(live.Gear ? "各装备达到 Lv3 后，在反应堆进化" : "各球达到 Lv3 后，在反应堆进化", heading * .76f, Hint, true);
         }
         y += fs * .35f;
-        root.sizeDelta = new Vector2(width, y);
-        layout.minHeight = y; layout.preferredHeight = y;
         if (usingInk)
         {
             ink.Finish(width, y);
@@ -426,8 +443,14 @@ internal sealed partial class Panel
                 reportedChinese = true;
             }
         }
-        string mode = gameLabels == 0 ? embeddedLabels == 0 ? "English" : "embedded"
-            : embeddedLabels > 0 ? "native + embedded" : "native";
+        CompleteLayout(compact, gameLabels == 0 ? "embedded" : embeddedLabels > 0 ? "native + embedded" : "native");
+    }
+
+    void CompleteLayout(bool compact, string mode)
+    {
+        root.sizeDelta = new Vector2(width, y);
+        layout.minHeight = y;
+        layout.preferredHeight = y;
         if (lastMode != mode)
         {
             Plugin.LogSink.LogInfo((compact ? "Equipment" : "Choice") + " font mode = " + mode);

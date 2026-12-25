@@ -162,7 +162,7 @@ internal static class Copy
     {
         int lvl = levels.GetValueOrDefault(id);
         var label = Lexicon.Label(id);
-        return lvl > 0 ? $"<color=#95EBAB>{label} Lv{lvl}</color>" : label;
+        return lvl > 0 ? $"<color=#95EBAB>{label}</color>" : label;
     }
     internal static string Others(Route route, IReadOnlyDictionary<string, int> levels) =>
         string.Join(" + ", route.Partners.Select(p => Material(p, levels)));

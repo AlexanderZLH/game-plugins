@@ -68,6 +68,21 @@ internal sealed class Live
         }
     }
 
+    // A selection callback can precede the item database. In that case an
+    // icon-only panel cannot draw its recipes until the item objects exist.
+    int waitFrames;
+    internal bool DatabaseReady()
+    {
+        if ((Gear ? PassiveKeys.Count : Keys.Count) != 0 || ++waitFrames < 15) return false;
+        waitFrames = 0;
+        try
+        {
+            var db = InfoDB.I;
+            return db != null && (Gear ? db.Passives?.Any() == true : db.Heroes?.Any() == true);
+        }
+        catch (Exception e) { Plugin.Warn("Item database not yet readable", e); return false; }
+    }
+
     void ReadRecipes()
     {
         var live = new Book();

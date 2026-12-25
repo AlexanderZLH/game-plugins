@@ -7,7 +7,7 @@ using UnityEngine.UI;
 
 namespace PitGuide;
 
-[BepInPlugin("local.ballxpit.pitguide", "PitGuide", "1.2.2")]
+[BepInPlugin("local.ballxpit.pitguide", "PitGuide", "1.3.0")]
 public sealed class Plugin : BasePlugin
 {
     internal static ManualLogSource LogSink;
@@ -30,7 +30,7 @@ public sealed class Plugin : BasePlugin
             try { Harmony.CreateAndPatchAll(patch, "local.ballxpit.pitguide." + patch.Name); attached++; }
             catch (Exception e) { Warn("Failed to bind " + patch.Name, e); }
         }
-        Log.LogInfo("PitGuide 1.2.2 loaded. UI hooks = " + attached + "/10. Offline rows = " +
+        Log.LogInfo("PitGuide 1.3.0 loaded. UI hooks = " + attached + "/10. Offline rows = " +
                     Book.Reference.Recipes.Count + " + " + Book.GearReference.Recipes.Count);
     }
 }
@@ -143,6 +143,12 @@ internal static class Pick
         var scroll = ui.ScrlDetails;
         if (scroll == null || scroll.content == null || scroll.viewport == null) return;
         var content = scroll.content;
+        if (drawing && (balls?.DatabaseReady() == true || gear?.DatabaseReady() == true))
+        {
+            balls = gear = null;
+            rendered = null;
+            dirty = true;
+        }
         bool refresh = drawing && panel != null && panel.Attached(content) && panel.FontRefreshDue();
         if (dirty || refresh || panel == null || !panel.Attached(content) || panel.WidthChanged)
         {
@@ -159,6 +165,9 @@ internal static class Pick
             if (content.rect.width < 32) return;
             var live = isGear ? (gear ??= new Live(true)) : (balls ??= new Live());
             var key = live.Id(info);
+            // The selected card is itself a valid icon source even when the
+            // full game database is unavailable and the recipes are offline.
+            live.Icons.TryAdd(key, info);
             var stamp = (isGear ? "gear/" : "ball/") + key;
             if (panel == null || !panel.Attached(content))
             {
@@ -285,6 +294,7 @@ internal static class Details
                 if (!t.Dirty) { t.Block?.Hide(); t.Snapshot = null; t.Dirty = true; }
                 continue;
             }
+            if (t.Snapshot?.DatabaseReady() == true) { t.Snapshot = null; t.Dirty = true; }
             if (!t.Dirty && (t.Block == null || (!t.Block.WidthChanged && !t.Block.FontRefreshDue()))) continue;
             var parent = t.Owner.Wrapper;
             if (parent == null) parent = t.Owner.transform.TryCast<RectTransform>();
