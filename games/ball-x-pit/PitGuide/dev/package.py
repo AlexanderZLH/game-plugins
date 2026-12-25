@@ -8,6 +8,9 @@ base = Path(__file__).resolve().parents[1]
 cache = Path(sys.argv[1])
 exe = base / "src/bin/Release/net6.0/PitGuide.dll"
 payload = base / "deploy"
+license_file = base.parents[2] / "LICENSE"
+if b"LicenseRef-MITNC-1.0" not in license_file.read_bytes():
+    raise ValueError("expected the repository's MITNC-1.0 LICENSE")
 digest = lambda data: hashlib.sha256(data).hexdigest()
 loader = cache / "be.zip"
 library = cache / "6000.0.62.zip"
@@ -16,7 +19,8 @@ if digest(loader.read_bytes()) != "5b63d7d0e92a2448ccd13b738ff95ff1cc1026c6d7185
 if digest(library.read_bytes()) != "a3c6490d9692d8cf22930b10c80081d1b3c5e93ce98c8306562e77accf2bd268":
     raise ValueError("unexpected base library cache")
 root = "BepInEx/plugins/PitGuide/"
-paths = {root+"PitGuide.dll": exe, "PitGuide.html": base / "掌机指南.html",
+paths = {root+"licenses/PitGuide-LICENSE.txt": license_file,
+         root+"PitGuide.dll": exe, "PitGuide.html": base / "掌机指南.html",
          "PitGuide-README-zh.txt": payload / "使用说明.txt", "PitGuide-LaunchOptions.txt": payload / "启动选项.txt"}
 for file in (payload / "third-party").glob("*.txt"):
     paths[root+"licenses/"+file.name] = file
@@ -36,7 +40,7 @@ standalone.write_bytes(exe.read_bytes())
 checks=[digest(standalone.read_bytes())+"  "+standalone.name]
 for variant in ("Full","PluginOnly"):
     full = variant == "Full"
-    path = dist / ("PitGuide-1.2.2-"+variant+".zip")
+    path = dist / ("PitGuide-1.3.0-"+variant+".zip")
     with zipfile.ZipFile(path,"w") as z:
         if full:
             with zipfile.ZipFile(loader) as src:
@@ -45,7 +49,7 @@ for variant in ("Full","PluginOnly"):
             write(z,"BepInEx/config/BepInEx.cfg",(payload/"BepInEx.cfg").read_bytes())
             write(z,"BepInEx/unity-libs/6000.0.62.zip",library.read_bytes())
         for key, file in sorted(paths.items()):
-            if not full and "/licenses/" in key and file.name not in ("EvoHelper-LICENSE.txt","SOURCES.txt","PitGuide-Glyphs-OFL.txt"):
+            if not full and "/licenses/" in key and file.name not in ("LICENSE","EvoHelper-LICENSE.txt","SOURCES.txt","PitGuide-Glyphs-OFL.txt"):
                 continue
             write(z,key,file.read_bytes())
     with zipfile.ZipFile(path) as z:
@@ -54,7 +58,8 @@ for variant in ("Full","PluginOnly"):
         assert len(set(k.casefold() for k in members))==len(members)
         assert z.read(root+"PitGuide.dll")==exe.read_bytes()==standalone.read_bytes()
         assert "进化树" in z.read("PitGuide.html").decode()
-        assert all(t in z.read("PitGuide-README-zh.txt").decode() for t in ("PitGuide 1.2.2", "Windows", "SteamOS", "原生中文字体", "风暴来源", "优雅刺枪来源", "靶眼刺针"))
+        assert all(t in z.read("PitGuide-README-zh.txt").decode() for t in ("PitGuide 1.3.0", "Windows", "SteamOS", "纯图标", "原生中文字体", "燃烧 + 时间 = 炼狱", "风暴来源", "优雅刺枪来源", "靶眼刺针"))
+        assert z.read(root+"licenses/PitGuide-LICENSE.txt")==license_file.read_bytes()
         assert z.read(root+"licenses/PitGuide-Glyphs-OFL.txt") in exe.read_bytes()
         assert (base/"src/PitGuide.glyphs").read_bytes() in exe.read_bytes()
         assert z.read("PitGuide.html")==(base/"掌机指南.html").read_bytes()
