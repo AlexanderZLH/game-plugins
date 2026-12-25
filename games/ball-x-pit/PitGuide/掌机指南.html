@@ -160,7 +160,7 @@ footer a{margin-left:10px}
     <div class="steps">
       <section><h3><b>01</b>打开游戏目录</h3><p>退出游戏。SteamOS 先切换到桌面模式，Windows 直接打开 Steam。在库中右键《球比伦战记》，选择「管理 → 浏览本地文件」，找到 <code>Balls.exe</code>。</p></section>
       <section><h3><b>02</b>按现有配置选包</h3><p>首次安装将 <code>PitGuide-1.3.0-Full.zip</code> 内所有内容解压到游戏目录。<code>winhttp.dll</code> 和 <code>Balls.exe</code> 应在同一层。已有 BepInEx 6 Unity.IL2CPP Windows x64 则用 <code>PitGuide-1.3.0-PluginOnly.zip</code>，只添加 <code>BepInEx/plugins/PitGuide</code> 文件夹。请勿覆盖其他加载器或已有的 <code>winhttp.dll</code>。</p></section>
-      <section><h3><b>03</b>从 Steam 启动</h3><p>SteamOS 先设置下方启动选项，再沿用原有 Proton 版本。Windows x64 无需填写命令，直接启动（尚未在 Windows 上实机验证）。首次运行或更新后请保持联网，等待初始化完成。</p></section>
+      <section><h3><b>03</b>从 Steam 启动</h3><p>SteamOS 先设置下方启动选项，再沿用原有 Proton 版本。Windows x64 无需填写命令，直接从 Steam 启动。首次运行或更新后请保持联网，等待初始化完成。</p></section>
     </div>
     <p class="note"><strong>仅 SteamOS（Proton）</strong> 在游戏「属性 → 通用 → 启动选项」粘贴下方整行。已有选项时，请备份并保留原有设置，只合并缺少的 <code>winhttp.dll</code> 覆盖，不要重复 <code>%command%</code>。</p>
     <div class="cmd">

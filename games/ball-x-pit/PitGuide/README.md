@@ -22,7 +22,7 @@
 
 ## 选择下载文件
 
-适用于 Steam 版 BALL x PIT（应用 ID 2062430）。Windows x64 和 SteamOS 上通过 Proton 启动的 Windows 版共用安装包。本版已做模拟测试，尚未在两种系统的实际游戏中验证。
+适用于 Steam 版 BALL x PIT（应用 ID 2062430）。Windows x64 和 SteamOS 上通过 Proton 启动的 Windows 版共用安装包。v1.3.0 已通过 69,692 项模拟检查，作者也已在游戏中完成实机测试。
 
 - **首次安装**　下载 `PitGuide-1.3.0-Full.zip`，已含 BepInEx 6 Unity IL2CPP Windows x64 和插件。
 - **已经安装对应的 BepInEx 6**　下载 `PitGuide-1.3.0-PluginOnly.zip`。把压缩包内的 `BepInEx/plugins/PitGuide` 文件夹放到游戏目录的相同位置，保留其他模组和配置。

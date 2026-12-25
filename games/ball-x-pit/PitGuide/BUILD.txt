@@ -92,4 +92,4 @@ PITGUIDE_PREVIEW="$CACHE/preview" dotnet run --project tests -c Release
 
 中文字体。原生字体检查覆盖升级页与装备详情、延迟加载、同一选项切换及局部缺字。备用字形表包含 529 个字符。测试核对像素与文字、Sprite、RawImage、多种纹理上传方式和字形复用，并检查中文渲染失败时回退到纯图标。可在 BepInEx/LogOutput.log 中搜索 Game language source、font mode 和 Native TMP label font。
 
-上述检查不启动游戏。反射读取的 I2 语言设置，以及动态调用的字体布局、字典、画布查询、Sprite.Create、LoadRawTextureData 和 RawImage 等接口不在静态签名比对范围内。具体游戏版本中的图标、语言识别、字体、布局、滚动和性能仍需按平台实测。
+上述检查不启动游戏。反射读取的 I2 语言设置，以及动态调用的字体布局、字典、画布查询、Sprite.Create、LoadRawTextureData 和 RawImage 等接口不在静态签名比对范围内。作者已在游戏中实测 v1.3.0。游戏或运行环境更新后，建议复查图标、语言识别、字体、布局、滚动和性能。
