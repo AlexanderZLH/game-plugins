@@ -1,7 +1,7 @@
 球比伦战记 · 进化助手 PitGuide 1.3.0
 Steam 版 BALL x PIT (2062430) · SteamOS（Proton）与 Windows x64
 
-两个平台使用相同的安装包。Windows x64 安装步骤依据随包提供的 Windows 版加载器编写，尚未在 Windows 上实机验证。
+两个平台使用相同的安装包。作者已在游戏中实测 PitGuide 1.3.0。
 
 从 1.0.0 至 1.2.3 升级
 
