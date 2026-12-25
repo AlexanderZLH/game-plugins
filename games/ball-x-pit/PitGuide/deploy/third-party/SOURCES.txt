@@ -1,0 +1,30 @@
+PitGuide 1.2.2, December 26, 2026
+
+Embedded Chinese bitmap glyphs (SIL OFL 1.1)
+Derived from Noto Sans CJK SC Medium. The copyright, changes and full license
+are included in PitGuide.dll and in PitGuide-Glyphs-OFL.txt.
+https://github.com/notofonts/noto-cjk/blob/main/Sans/OTF/SimplifiedChinese/NotoSansCJKsc-Medium.otf
+https://github.com/notofonts/noto-cjk/blob/main/Sans/LICENSE
+
+Recipe facts and Simplified Chinese names (reference table)
+https://dood.gg/zh/ball-x-pit/evolution/
+https://dood.gg/zh/ball-x-pit/passives/
+https://github.com/tomaskir/ball-x-pit-companion/blob/main/docs/research/game-mechanics.md
+
+Game interface guidance and public member signatures
+EvoHelper v1.4.0 by DoughnutsNCookies (MIT, see EvoHelper-LICENSE.txt)
+https://github.com/DoughnutsNCookies/Mod-BallxPit/tree/b1598dd93c7130d9b65c6cf9a156a6c3443c2acb
+https://github.com/DoughnutsNCookies/Mod-BallxPit/tree/462222ad0a9d61322749953946850690604e66ef
+PitGuide uses its own UI and recipe index. No EvoHelper binary is required or included.
+
+Full bundle only
+BepInEx Unity IL2CPP Windows x64 6.0.0-be.793+dbc82f0 (unmodified distribution files)
+https://builds.bepinex.dev/projects/bepinex_be/793/BepInEx-Unity.IL2CPP-win-x64-6.0.0-be.793%2Bdbc82f0.zip
+SHA-256 5b63d7d0e92a2448ccd13b738ff95ff1cc1026c6d718555d4df8e6c824953ac4
+Source https://github.com/BepInEx/BepInEx/tree/dbc82f0
+Doorstop https://github.com/NeighTools/UnityDoorstop/tree/v4.6.0
+.NET https://github.com/dotnet/runtime/tree/v6.0.7
+Proton launch option https://docs.bepinex.dev/master/articles/advanced/steam_interop.html
+Unity base library cache for the BepInEx interop generator
+https://unity.bepinex.dev/libraries/6000.0.62.zip
+SHA-256 a3c6490d9692d8cf22930b10c80081d1b3c5e93ce98c8306562e77accf2bd268
