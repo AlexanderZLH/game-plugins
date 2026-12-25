@@ -1,0 +1,24 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net6.0</TargetFramework>
+    <AssemblyName>PitGuide</AssemblyName>
+    <Version>1.2.2</Version>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <LangVersion>10.0</LangVersion>
+    <DebugType>none</DebugType>
+    <Deterministic>true</Deterministic>
+    <InteropDir Condition="'$(InteropDir)'==''">$(BepDir)/interop</InteropDir>
+  </PropertyGroup>
+  <ItemGroup>
+    <Reference Include="$(BepDir)/core/*.dll" Private="false" />
+    <Reference Include="$(InteropDir)/*.dll" Private="false" />
+    <EmbeddedResource Include="PitGuide.glyphs" LogicalName="PitGuide.glyphs"/>
+    <EmbeddedResource Include="../deploy/third-party/PitGuide-Glyphs-OFL.txt" LogicalName="PitGuide-Glyphs-OFL.txt"/>
+    <EmbeddedResource Include="balls.tsv" LogicalName="balls.tsv"/>
+    <EmbeddedResource Include="recipes.tsv" LogicalName="recipes.tsv"/>
+    <EmbeddedResource Include="passives.tsv" LogicalName="passives.tsv"/>
+    <EmbeddedResource Include="passive-recipes.tsv" LogicalName="passive-recipes.tsv"/>
+    <EmbeddedResource Include="passive-dlc.tsv" LogicalName="passive-dlc.tsv"/>
+  </ItemGroup>
+</Project>
