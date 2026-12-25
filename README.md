@@ -86,7 +86,7 @@ WINEDLLOVERRIDES="winhttp.dll=n,b" %command%
 
 若只为 PitGuide 安装过加载器，确认没有其他模组使用它后，可将本次添加的 `winhttp.dll` 改名为 `winhttp.dll.off`。SteamOS 还需恢复原启动选项。
 
-v1.3.0 已通过 69,692 项模拟检查，尚未在 SteamOS 或 Windows 实机验证。
+v1.3.0 已通过 69,692 项模拟检查，作者也已在游戏中完成实机测试。
 
 [详细说明](games/ball-x-pit/PitGuide/deploy/使用说明.txt) · [构建与验证](games/ball-x-pit/PitGuide/BUILD.txt) · [第三方来源](games/ball-x-pit/PitGuide/deploy/third-party/SOURCES.txt)
 

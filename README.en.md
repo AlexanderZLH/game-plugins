@@ -8,7 +8,7 @@ Personal game mods and plugins, including source, installation guides, and relea
 
 Highlight a ball or passive item on the level-up screen to see its evolution tree in the right-hand panel. PitGuide shows what you can make next, how to get each ingredient, and which ones you already have. It covers evolutions only. It skips ordinary fusions and leaves your choices, game stats, and saves untouched.
 
-**Compatibility** — The Steam edition of BALL x PIT (App ID `2062430`) on Windows x64 and on SteamOS running the Windows build through Proton. Both platforms use the same files. Version 1.3.0 has passed simulated tests. In-game testing on both platforms is still pending.
+**Compatibility** — The Steam edition of BALL x PIT (App ID `2062430`) on Windows x64 and on SteamOS running the Windows build through Proton. Both platforms use the same files. Version 1.3.0 passed 69,692 simulated checks. The author also tested the plugin in-game.
 
 ## Download
 
