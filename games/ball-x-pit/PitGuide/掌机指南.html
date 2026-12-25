@@ -151,7 +151,7 @@ footer a{margin-left:10px}
     <circle cx="11" cy="12" r="6"/><circle cx="37" cy="12" r="6"/>
     <path d="M11 22q0 9 13 12 13-3 13-12"/><circle cx="24" cy="34" r="9" fill="#ffb56e" stroke="#162b32"/>
   </svg>
-  <div><small>PITGUIDE 1.2.2</small><h1>球比伦战记 · 进化助手</h1></div>
+  <div><small>PITGUIDE 1.3.0</small><h1>球比伦战记 · 进化助手</h1></div>
   <a href="#catalog">查配方 ↓</a>
 </div></header>
 <main class="wrap">
@@ -159,7 +159,7 @@ footer a{margin-left:10px}
     <summary>安装 Steam 版插件 · SteamOS（Proton）与 Windows x64</summary>
     <div class="steps">
       <section><h3><b>01</b>打开游戏目录</h3><p>退出游戏。SteamOS 先切换到桌面模式，Windows 直接打开 Steam。在库中右键《球比伦战记》，选择「管理 → 浏览本地文件」，找到 <code>Balls.exe</code>。</p></section>
-      <section><h3><b>02</b>按现有配置选包</h3><p>首次安装将 <code>PitGuide-1.2.2-Full.zip</code> 内所有内容解压到游戏目录。<code>winhttp.dll</code> 和 <code>Balls.exe</code> 应在同一层。已有 BepInEx 6 Unity.IL2CPP Windows x64 则用 <code>PitGuide-1.2.2-PluginOnly.zip</code>，只添加 <code>BepInEx/plugins/PitGuide</code> 文件夹。请勿覆盖其他加载器或已有的 <code>winhttp.dll</code>。</p></section>
+      <section><h3><b>02</b>按现有配置选包</h3><p>首次安装将 <code>PitGuide-1.3.0-Full.zip</code> 内所有内容解压到游戏目录。<code>winhttp.dll</code> 和 <code>Balls.exe</code> 应在同一层。已有 BepInEx 6 Unity.IL2CPP Windows x64 则用 <code>PitGuide-1.3.0-PluginOnly.zip</code>，只添加 <code>BepInEx/plugins/PitGuide</code> 文件夹。请勿覆盖其他加载器或已有的 <code>winhttp.dll</code>。</p></section>
       <section><h3><b>03</b>从 Steam 启动</h3><p>SteamOS 先设置下方启动选项，再沿用原有 Proton 版本。Windows x64 无需填写命令，直接启动（尚未在 Windows 上实机验证）。首次运行或更新后请保持联网，等待初始化完成。</p></section>
     </div>
     <p class="note"><strong>仅 SteamOS（Proton）</strong> 在游戏「属性 → 通用 → 启动选项」粘贴下方整行。已有选项时，请备份并保留原有设置，只合并缺少的 <code>winhttp.dll</code> 覆盖，不要重复 <code>%command%</code>。</p>
@@ -167,8 +167,11 @@ footer a{margin-left:10px}
       <input id="command" readonly aria-label="仅 SteamOS 使用的 Proton 启动选项" value='WINEDLLOVERRIDES="winhttp.dll=n,b" %command%'>
       <button id="copy" type="button" aria-live="polite">复制启动选项</button>
     </div>
-    <p class="upgrade"><b>已装 1.0.0 至 1.2.1？</b> 退出游戏，用纯插件包里的新版文件替换 <code>BepInEx/plugins/PitGuide/PitGuide.dll</code> 即可。保留原有加载器、配置和启动选项。新版优先使用游戏原生中文字体，缺字时自动用内置字形补足，无需另装字体。</p>
-    <p class="note">升级时，用手柄高亮球体或被动装备，右侧详情会自动展开进化树和搭档的获取配方。用右摇杆上下滚动。要禁用插件，退出游戏后移走 <code>BepInEx/plugins/PitGuide</code> 文件夹。</p>
+    <p class="upgrade"><b>已装 1.0.0 至 1.2.3？</b> 退出游戏，用纯插件包里的新版文件替换 <code>BepInEx/plugins/PitGuide/PitGuide.dll</code> 即可。保留原有加载器、配置和启动选项，只留一份插件。</p>
+    <p class="note"><b>游戏内查看</b>　升级时用方向键或左摇杆高亮球体或被动装备，右侧会展开进化树。用右摇杆上下翻看。第一层每行的第一个图标是当前选中项，往右依次是搭档和进化结果。沿树线可查看下一步进化和搭档来源。两种模式都不显示等级，只列进化路线。要停用插件，请退出游戏并移走 <code>BepInEx/plugins/PitGuide</code> 文件夹。</p>
+    <p class="note"><b>中文模式</b>　简体和繁体中文界面均显示简体文字与图标。优先使用游戏原生中文字体，缺字时用内置字形补足。绿色名称表示已持有，橙色「另需」表示还要再准备一份，蓝色「来源」和「也可用」列出搭档的配方。</p>
+    <p class="note"><b>纯图标模式</b>　英文和其他已识别的非中文界面使用图标、加号、等号和树线。材料图标的绿色底色表示已持有，整行绿色表示所需搭档都已持有。橙色短线表示另需一份，蓝色竖线标出搭档来源，结果图标上的紫色角标表示涉及 DLC。</p>
+    <p class="note"><b>语言识别</b>　插件先读取游戏的 I2 语言设置，再从界面文字判断。若仍无法识别，沿用上次识别的模式，首次默认中文。若中文无法显示，则切到纯图标模式。纯图标模式会跳过图标不全的配方，可在下方的中文离线指南中查询。</p>
   </details>
   <section id="catalog" aria-label="离线进化树">
     <div class="top">
@@ -178,7 +181,7 @@ footer a{margin-left:10px}
         <button type="button" id="full" aria-pressed="true">含 DLC</button>
       </div>
     </div>
-    <div class="rule"><p>浅绿色是后续进化，浅黄色是材料来源。两边用到同一材料时需分别备齐。每步材料都升至 3 级后再到反应堆进化。</p><span id="count"></span></div>
+    <div class="rule"><p>本页为中文离线指南。浅绿色是后续进化，浅黄色是材料来源。两边用到同一材料时需分别备齐。</p><span id="count"></span></div>
     <div class="layout">
       <aside class="index">
         <div class="switch kind" role="group" aria-label="物品类型">
