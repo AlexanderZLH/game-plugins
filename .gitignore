@@ -1,0 +1,12 @@
+.DS_Store
+Thumbs.db
+.vs/
+.idea/
+**/bin/
+**/obj/
+**/dist/
+**/__pycache__/
+*.pyc
+*.user
+*.suo
+*.log
